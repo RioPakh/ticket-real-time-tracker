@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ticket Desk</title>
+<meta name="theme-color" content="#0b6e69">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ticket Desk">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<main id="auth" class="authwrap" hidden>
+  <form id="auth-form" class="authcard" autocomplete="on">
+    <p class="eyebrow">Ticket Desk</p>
+    <h1 id="auth-title">Sign in</h1>
+    <p class="sub" id="auth-sub">Use the account your admin gave you.</p>
+    <label class="field" for="auth-user">Username
+      <input id="auth-user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label class="field" for="auth-pass">Password
+      <input id="auth-pass" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <label class="field" for="auth-pass2" id="auth-pass2-wrap" hidden>Repeat password
+      <input id="auth-pass2" name="password2" type="password" autocomplete="new-password">
+    </label>
+    <p class="msg" id="auth-msg" role="alert"></p>
+    <button class="btn primary" id="auth-go" type="submit">Sign in</button>
+  </form>
+</main>
+
+<div id="app" class="wrap" hidden>
+  <header class="top">
+    <div class="title">
+      <p class="eyebrow">Ticket Desk</p>
+      <input id="event" type="text" aria-label="Event name" placeholder="Event name" autocomplete="off">
+    </div>
+    <div class="top-tools">
+      <label class="field" for="currency">Currency
+        <input id="currency" type="text" maxlength="4" autocomplete="off">
+      </label>
+      <button class="btn" id="install" type="button" hidden>Install app</button>
+      <button class="btn primary" id="pdf-top" type="button">Download PDF report</button>
+    </div>
+  </header>
+
+  <div class="account">
+    <span id="who" class="who"></span>
+    <span class="acts">
+      <button class="btn small" id="btn-users" type="button" hidden>Manage accounts</button>
+      <button class="btn small" id="btn-account" type="button">Change password</button>
+      <button class="btn small" id="btn-logout" type="button">Sign out</button>
+    </span>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <section class="panel" id="panel-account" hidden aria-labelledby="acc-h">
+    <h2 id="acc-h">Change your password</h2>
+    <form id="pw-form" class="inline" autocomplete="off">
+      <label class="field" for="pw-cur">Current password<input id="pw-cur" type="password" autocomplete="current-password" required></label>
+      <label class="field" for="pw-new">New password (8 or more characters)<input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn small" type="submit">Save password</button>
+    </form>
+    <p class="msg" id="pw-msg" role="status"></p>
+  </section>
+
+  <section class="panel" id="panel-users" hidden aria-labelledby="usr-h">
+    <h2 id="usr-h">Accounts</h2>
+    <p class="sub">Admins manage accounts and can change tickets. Editors can change tickets. Viewers can only look.</p>
+    <div class="tablewrap"><table class="users" id="users-table"><thead><tr><th>Username</th><th>Role</th><th>New password</th><th></th></tr></thead><tbody></tbody></table></div>
+    <form id="user-form" class="inline" autocomplete="off">
+      <label class="field" for="nu-name">Username<input id="nu-name" type="text" autocapitalize="none" spellcheck="false" required></label>
+      <label class="field" for="nu-pass">Password (8 or more)<input id="nu-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="field" for="nu-role">Role
+        <select id="nu-role"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="admin">Admin</option></select>
+      </label>
+      <button class="btn small" type="submit">Add account</button>
+    </form>
+    <p class="msg" id="users-msg" role="status"></p>
+  </section>
+
+  <section class="totals" aria-label="Totals">
+    <div class="total main"><div class="k">Total takings</div><div class="v num" id="t-rev">£0.00</div><div class="sub" id="t-rev-sub"></div></div>
+    <div class="total"><div class="k">Tickets sold</div><div class="v num" id="t-sold">0</div><div class="sub num" id="t-sold-sub"></div></div>
+    <div class="total"><div class="k">Still available</div><div class="v num" id="t-left">0</div><div class="sub" id="t-left-sub"></div></div>
+  </section>
+
+  <section class="stubs" id="stubs" aria-label="Ticket types"></section>
+
+  <section class="panel" aria-labelledby="hist-h">
+    <h2 id="hist-h">Change history</h2>
+    <p class="sub">Who changed what, newest first.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section class="panel report">
+    <p>The PDF report lists takings by ticket type, which ticket numbers are sold and which are still available. Each ticket keeps the price it was marked at, so changing a price only affects tickets marked afterwards.</p>
+    <div class="acts">
+      <button class="btn" id="copy" type="button">Copy summary</button>
+      <button class="btn primary" id="pdf-bottom" type="button">Download PDF report</button>
+      <button class="btn danger" id="clear" type="button">Clear all sales</button>
+    </div>
+  </section>
+  <p class="devices" id="ios-hint" hidden>To install on an iPhone or iPad, tap Share in Safari and choose Add to Home Screen.</p>
+</div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
